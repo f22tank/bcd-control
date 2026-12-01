@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+data/
+.env
+
+frontend/node_modules/
+# Built by `npm run build` in frontend/ (and in the Docker image).
+bcdcontrol/static/

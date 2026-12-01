@@ -1,0 +1,53 @@
+# bcd-control: web control for a Uniden BCD996XT.
+#
+#   1. Copy .env.example to .env beside this file and fill it in.
+#   2. docker compose up -d
+#   3. Open http://<this host>:8080
+#
+# Try it without a scanner: set BCD_SIMULATE=1 in .env and comment out `devices`.
+# Find your serial port and sound card with:  docker compose run --rm scanner devices
+
+name: bcd-control
+
+services:
+  scanner:
+    image: "${BCD_IMAGE:-ghcr.io/OWNER/bcd-control}:${BCD_TAG:-latest}"
+    build: .
+    container_name: bcd-control
+    restart: unless-stopped
+    ports:
+      - "${BCD_PUBLISH:-8080}:8080"
+    environment:
+      BCD_PORT: /dev/scanner
+      BCD_BAUD: "${BCD_BAUD:-115200}"
+      BCD_AUDIO_DEVICE: "${BCD_AUDIO_DEVICE:-}"
+      BCD_SIMULATE: "${BCD_SIMULATE:-0}"
+      BCD_NAME: "${BCD_NAME:-BCD996XT}"
+      BCD_PASSWORD: "${BCD_PASSWORD:-}"
+      BCD_HANG_TIME: "${BCD_HANG_TIME:-1.5}"
+      BCD_KEEP_DAYS: "${BCD_KEEP_DAYS:-30}"
+      BCD_LOG_LEVEL: "${BCD_LOG_LEVEL:-INFO}"
+    volumes:
+      - data:/data
+    # The scanner's serial port, mapped to /dev/scanner inside the container, and the sound
+    # card its audio is cabled into. Remove /dev/snd if you have no audio cable.
+    devices:
+      - "${BCD_SERIAL_DEVICE:-/dev/ttyUSB0}:/dev/scanner"
+      - /dev/snd:/dev/snd
+    # Host group IDs that own those devices: `stat -c %g /dev/ttyUSB0 /dev/snd/controlC0`.
+    # Debian, Ubuntu and Raspberry Pi OS: dialout=20, audio=29.
+    group_add:
+      - "${BCD_DIALOUT_GID:-20}"
+      - "${BCD_AUDIO_GID:-29}"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  data:

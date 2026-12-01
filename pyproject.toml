@@ -1,0 +1,77 @@
+[project]
+name = "bcd-control"
+dynamic = ["version"]
+description = "Web control, live audio and memory programming for the Uniden BCD996XT scanner"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+keywords = ["scanner", "uniden", "bcd996xt", "radio", "trunking", "p25"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Framework :: FastAPI",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Communications :: Ham Radio",
+]
+# The scanner library (bcdcontrol.scanner) needs only pyserial; the rest is the web service.
+dependencies = [
+    "pyserial>=3.5",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "lameenc>=1.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-pyserial",
+]
+
+[project.scripts]
+bcd-control = "bcdcontrol.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "bcdcontrol.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["bcdcontrol*"]
+
+[tool.setuptools.package-data]
+bcdcontrol = ["py.typed", "static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S"]
+ignore = ["S101", "B008", "S311", "ASYNC240"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+exclude = ["tests/", "frontend/"]
+
+[[tool.mypy.overrides]]
+module = ["lameenc"]
+ignore_missing_imports = true

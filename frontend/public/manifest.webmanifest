@@ -1,0 +1,10 @@
+{
+  "name": "BCD Control",
+  "short_name": "Scanner",
+  "description": "Web control, live audio and memory programming for a Uniden BCD996XT scanner",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b111a",
+  "theme_color": "#0b111a",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
